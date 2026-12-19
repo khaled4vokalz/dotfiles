@@ -92,6 +92,7 @@ All Linux installers support `--skip-packages` and `--skip-desktop` flags.
 
 ### Terminal Emulators
 - wezterm (primary)
+- rex
 - alacritty
 
 ### GUI Apps
@@ -115,6 +116,7 @@ After installation, configs are symlinked to:
 | zsh | `~/.zshrc` |
 | neovim | `~/.config/nvim` |
 | wezterm | `~/.config/wezterm` |
+| rex | `~/.config/rex` |
 | alacritty | `~/.config/alacritty` |
 | tmux | `~/.tmux.conf` |
 | starship | `~/.config/starship.toml` |
@@ -149,6 +151,7 @@ dotfiles/
 ├── starship.toml        # Starship prompt config
 ├── nvim/                # Neovim config (LazyVim)
 ├── wezterm/             # Wezterm config
+├── rex/                 # Rex config (key bindings ported from wezterm)
 ├── alacritty/           # Alacritty config
 ├── tmux/                # Tmux config
 ├── lazygit/             # Lazygit config

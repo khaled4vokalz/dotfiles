@@ -99,6 +99,9 @@ create_link "$DOTFILES_DIR/nvim" "$CONFIG_DIR/nvim"
 # Wezterm
 create_link "$DOTFILES_DIR/wezterm" "$CONFIG_DIR/wezterm"
 
+# Rex (key bindings mirror wezterm/03-keys.lua)
+create_link "$DOTFILES_DIR/rex" "$CONFIG_DIR/rex"
+
 # Alacritty
 create_link "$DOTFILES_DIR/alacritty" "$CONFIG_DIR/alacritty"
 
