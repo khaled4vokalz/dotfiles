@@ -7,12 +7,20 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_DIR="$HOME/.config"
 BACKUP_DIR="$HOME/.dotfiles-backup-$(date +%Y%m%d-%H%M%S)"
 
-# Parse arguments
+# Auto-detect Omarchy so desktop configs are skipped by default there
 SKIP_DESKTOP=false
+if command -v omarchy &>/dev/null || [[ -d /usr/share/omarchy ]]; then
+  SKIP_DESKTOP=true
+fi
+
+# Parse arguments
 for arg in "$@"; do
   case $arg in
     --skip-desktop)
       SKIP_DESKTOP=true
+      ;;
+    --with-desktop)
+      SKIP_DESKTOP=false
       ;;
     --help|-h)
       echo "Usage: ./link-configs.sh [OPTIONS]"
@@ -20,7 +28,8 @@ for arg in "$@"; do
       echo "Options:"
       echo "  --skip-desktop  Skip linking desktop environment configs"
       echo "                  (waybar, wofi, fuzzel, wlogout, swaylock, hyprland)"
-      echo "                  Useful if you're using Omarchy or another pre-configured setup"
+      echo "                  Auto-enabled when Omarchy is detected"
+      echo "  --with-desktop  Force linking desktop environment configs"
       echo "  --help, -h      Show this help message"
       exit 0
       ;;

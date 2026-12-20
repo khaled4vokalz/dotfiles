@@ -5,9 +5,15 @@ set -o pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# Auto-detect Omarchy so desktop packages/configs are skipped automatically
+IS_OMARCHY=false
+if command -v omarchy &>/dev/null || [[ -d /usr/share/omarchy ]]; then
+  IS_OMARCHY=true
+fi
+
 # Parse arguments
 SKIP_PACKAGES=false
-SKIP_DESKTOP=false
+SKIP_DESKTOP="$IS_OMARCHY"
 LINK_ARGS=()
 
 for arg in "$@"; do
@@ -17,7 +23,9 @@ for arg in "$@"; do
       ;;
     --skip-desktop)
       SKIP_DESKTOP=true
-      LINK_ARGS+=("--skip-desktop")
+      ;;
+    --with-desktop)
+      SKIP_DESKTOP=false
       ;;
     --help|-h)
       echo "Usage: ./install-arch.sh [OPTIONS]"
@@ -25,17 +33,24 @@ for arg in "$@"; do
       echo "Options:"
       echo "  --skip-packages  Skip package installation (only link configs)"
       echo "  --skip-desktop   Skip desktop environment packages and configs"
-      echo "                   (hyprland, waybar, wofi, etc.)"
-      echo "                   Useful if you're using Omarchy or another setup"
+      echo "                   (auto-enabled when Omarchy is detected)"
+      echo "  --with-desktop   Force desktop environment installation"
       echo "  --help, -h       Show this help message"
       exit 0
       ;;
   esac
 done
 
+if [[ "$SKIP_DESKTOP" == true ]]; then
+  LINK_ARGS+=("--skip-desktop")
+fi
+
 echo "=========================================="
 echo "  Arch Linux Installation Script"
 echo "=========================================="
+if [[ "$IS_OMARCHY" == true ]]; then
+  echo "Detected: Omarchy"
+fi
 if [[ "$SKIP_PACKAGES" == true ]]; then
   echo "Mode: Skipping package installation"
 fi
@@ -59,9 +74,10 @@ install_yay() {
     echo "Installing yay (AUR helper)..."
     sudo pacman -S --needed --noconfirm git base-devel
     git clone https://aur.archlinux.org/yay.git "$TEMP_DIR/yay"
-    cd "$TEMP_DIR/yay"
-    makepkg -si --noconfirm
-    cd -
+    (
+      cd "$TEMP_DIR/yay"
+      makepkg -si --noconfirm
+    )
   else
     echo "yay already installed"
   fi
@@ -88,18 +104,15 @@ install_cli_tools() {
     neovim \
     tmux \
     lazygit \
+    lazydocker \
     yazi \
     starship \
     git-delta \
+    difftastic \
     github-cli \
     unzip \
     xclip \
     wl-clipboard
-
-  # AUR packages
-  yay -S --needed --noconfirm \
-    lazydocker \
-    difftastic
 }
 
 # Development tools
@@ -110,43 +123,31 @@ install_dev_tools() {
   if ! command -v rustc &>/dev/null; then
     echo "Installing Rust..."
     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
+    # shellcheck disable=SC1091
     source "$HOME/.cargo/env"
   else
     echo "Rust already installed"
   fi
 
-  # mise (runtime manager for Python, Node, Go, etc.)
-  if command -v mise &>/dev/null; then
-    echo "mise already installed"
-  else
-    echo "Installing mise..."
-    yay -S --needed --noconfirm mise
-  fi
+  # mise (runtime manager replacing pyenv, nvm, etc.)
+  sudo pacman -S --needed --noconfirm mise
 
   # Go
   sudo pacman -S --needed --noconfirm go
-
-  # Build dependencies for pyenv
-  sudo pacman -S --needed --noconfirm \
-    base-devel \
-    openssl \
-    zlib \
-    xz \
-    tk \
-    sqlite \
-    readline \
-    bzip2
 }
 
 # Terminal emulators
 install_terminals() {
   echo "Installing terminal emulators..."
-  sudo pacman -S --needed --noconfirm wezterm
-  # Alacritty - disabled for now (using wezterm as primary)
-  # sudo pacman -S --needed --noconfirm alacritty
+  # Respect wezterm-git or any package that already satisfies 'wezterm'
+  if ! pacman -T wezterm &>/dev/null; then
+    sudo pacman -S --needed --noconfirm wezterm
+  else
+    echo "wezterm already satisfied"
+  fi
 }
 
-# Hyprland and Wayland tools
+# Hyprland and Wayland tools (vanilla Arch; skipped on Omarchy)
 install_hyprland() {
   echo "Installing Hyprland and Wayland tools..."
   sudo pacman -S --needed --noconfirm \
@@ -157,7 +158,6 @@ install_hyprland() {
     fuzzel \
     swaylock \
     swayidle \
-    wlogout \
     dunst \
     libnotify \
     polkit-kde-agent \
@@ -173,44 +173,70 @@ install_hyprland() {
     networkmanager \
     nm-connection-editor \
     network-manager-applet
+
+  # wlogout lives in the AUR
+  yay -S --needed --noconfirm wlogout
 }
 
 # GUI Applications
 install_gui_apps() {
   echo "Installing GUI applications..."
 
-  # Brave Browser
-  yay -S --needed --noconfirm brave-bin
-
   # VS Code
   yay -S --needed --noconfirm visual-studio-code-bin
 
-  # Other useful apps
-  sudo pacman -S --needed --noconfirm \
-    thunar \
-    imv \
-    mpv \
+  # Zed editor (official self-updating tarball in ~/.local)
+  if ! command -v zed &>/dev/null && ! command -v zeditor &>/dev/null && [[ ! -x "$HOME/.local/bin/zed" ]]; then
+    echo "Installing Zed..."
+    curl -f https://zed.dev/install.sh | sh
+  else
+    echo "Zed already installed"
+  fi
+
+  local gui_pkgs=(
+    imv
+    mpv
     gnome-keyring
+  )
+
+  # Skip thunar and brave on Omarchy (which ships Nautilus and Chromium)
+  if [[ "$IS_OMARCHY" == false ]]; then
+    yay -S --needed --noconfirm brave-bin
+  fi
+  if [[ "$SKIP_DESKTOP" == false ]]; then
+    gui_pkgs+=(thunar)
+  fi
+
+  sudo pacman -S --needed --noconfirm "${gui_pkgs[@]}"
 }
 
 # Fonts
 install_fonts() {
   echo "Installing fonts..."
-  sudo pacman -S --needed --noconfirm \
-    ttf-jetbrains-mono-nerd \
-    ttf-firacode-nerd \
-    ttf-hack-nerd \
-    noto-fonts \
+  local font_pkgs=(
+    ttf-firacode-nerd
+    ttf-hack-nerd
+    noto-fonts
     noto-fonts-emoji
+  )
+
+  # Omarchy installs ttf-jetbrains-mono-nerd-basic which provides and conflicts
+  # with ttf-jetbrains-mono-nerd; only request it when not already satisfied.
+  if ! pacman -T ttf-jetbrains-mono-nerd &>/dev/null; then
+    font_pkgs+=(ttf-jetbrains-mono-nerd)
+  fi
+
+  sudo pacman -S --needed --noconfirm "${font_pkgs[@]}"
 }
 
 # Zsh setup
 setup_zsh() {
   echo "Setting up Zsh..."
 
-  # Set zsh as default shell
-  if [[ "$SHELL" != *"zsh"* ]]; then
-    chsh -s "$(which zsh)"
+  local current_shell
+  current_shell=$(getent passwd "$USER" | cut -d: -f7 || echo "${SHELL:-}")
+  if [[ "$current_shell" != *"zsh"* ]]; then
+    chsh -s "$(command -v zsh)"
   fi
 
   # Install Oh-My-Zsh
@@ -293,4 +319,4 @@ main() {
   echo ""
 }
 
-main
+main "$@"

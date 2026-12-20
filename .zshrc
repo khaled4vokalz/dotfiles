@@ -18,7 +18,6 @@ export PATH=${PATH}:${JAVA_HOME}/bin
 # GO
 export PATH=$PATH:/usr/local/go/bin
 export PATH=${PATH}:${HOME}/go/bin
-export PYENV_ROOT="$HOME/.pyenv"
 
 ####################################################### SOURCINGS #################################################################
 
@@ -78,18 +77,10 @@ function mkfile() {
 eval "$(starship init zsh)"
 eval "$(zoxide init --cmd cd zsh)"
 
-### PYTHON
-# pyenv disabled - has readlink compatibility issues on some systems
-# Alternative: use mise (https://mise.run) - curl https://mise.run | sh
-# [[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-# if command -v pyenv &>/dev/null; then
-#   eval "$(pyenv init -)"
-#   eval "$(pyenv virtualenv-init -)"
-# fi
-
-# mise (modern alternative to pyenv/nvm) - uncomment if installed
-eval "$(mise activate zsh)"
-
+# mise (runtime manager for Python, Node, Go, etc.)
+if command -v mise &>/dev/null; then
+  eval "$(mise activate zsh)"
+fi
 
 # opencode
-export PATH=/home/khaled/.opencode/bin:$PATH
+export PATH="$HOME/.opencode/bin:$PATH"

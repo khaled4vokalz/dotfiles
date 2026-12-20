@@ -98,6 +98,7 @@ All Linux installers support `--skip-packages` and `--skip-desktop` flags.
 ### GUI Apps
 - Brave Browser
 - VS Code
+- Zed
 - (macOS) Aerospace - tiling window manager
 
 ### Linux Desktop Environment
