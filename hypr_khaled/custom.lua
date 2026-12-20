@@ -1,4 +1,5 @@
 require("default.hypr.helpers")
+require("hypr_khaled.workspaces")
 
 hl.config({
   general = {

@@ -144,6 +144,15 @@ if [[ "$OS" == "linux" ]]; then
   # Always link hypr_khaled (it's your custom overrides, won't break anything)
   create_link "$DOTFILES_DIR/hypr_khaled" "$CONFIG_DIR/hypr_khaled"
 
+  # Link custom Omarchy shell plugins when Omarchy is installed
+  if [[ -d "$CONFIG_DIR/omarchy" && -d "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" ]]; then
+    create_link "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" "$CONFIG_DIR/omarchy/plugins/khaled.workspaces"
+    if command -v omarchy-shell &>/dev/null && command -v omarchy &>/dev/null; then
+      omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
+      omarchy plugin enable khaled.workspaces >/dev/null 2>&1 || true
+    fi
+  fi
+
   # XDG terminals list
   create_link "$DOTFILES_DIR/xdg-terminals.list" "$CONFIG_DIR/xdg-terminals.list"
 
@@ -180,11 +189,21 @@ EOF
   else
     echo "  Skipped desktop configs (waybar, wofi, fuzzel, wlogout, swaylock)"
 
-    # Auto-add source line to existing hyprland.conf (e.g., Omarchy)
+    # Auto-add require/source line to existing Hyprland config (Omarchy Lua or legacy .conf)
+    HYPR_LUA="$CONFIG_DIR/hypr/hyprland.lua"
     HYPR_CONF="$CONFIG_DIR/hypr/hyprland.conf"
     SOURCE_LINE="source = ~/.config/hypr_khaled/custom.conf"
 
-    if [[ -f "$HYPR_CONF" ]]; then
+    if [[ -f "$HYPR_LUA" ]]; then
+      if grep -qF 'hypr_khaled.custom' "$HYPR_LUA"; then
+        echo "  hypr_khaled.custom already required in hyprland.lua"
+      else
+        echo "" >> "$HYPR_LUA"
+        echo "-- Custom overrides from dotfiles" >> "$HYPR_LUA"
+        echo 'require("hypr_khaled.custom")' >> "$HYPR_LUA"
+        echo "  Added require(\"hypr_khaled.custom\") to: $HYPR_LUA"
+      fi
+    elif [[ -f "$HYPR_CONF" ]]; then
       if grep -qF "hypr_khaled/custom.conf" "$HYPR_CONF"; then
         echo "  hypr_khaled already sourced in hyprland.conf"
       else
@@ -194,7 +213,7 @@ EOF
         echo "  Added source line to: $HYPR_CONF"
       fi
     else
-      echo "  No hyprland.conf found - skipping source injection"
+      echo "  No hyprland.lua or hyprland.conf found - skipping source injection"
     fi
   fi
 fi

@@ -4,7 +4,7 @@
 ####################################################### EXPORTS #################################################################
 export ZSH="$HOME/.oh-my-zsh"
 export XDG_CONFIG_HOME="$HOME/.config"
-export PATH=${PATH}:${HOME}/.local/bin 
+export PATH=${PATH}:${HOME}/.local/bin
 export TERMINAL="wezterm"
 # this is needed for jmeter to be able to zoom in it's default GUI is HI Res monitors
 # REF: https://jmeter.apache.org/usermanual/hints_and_tips.html#hidpi
@@ -17,7 +17,7 @@ export JAVA_HOME=/usr/lib/jvm/java-current
 export PATH=${PATH}:${JAVA_HOME}/bin
 # GO
 export PATH=$PATH:/usr/local/go/bin
-export PATH=${PATH}:${HOME}/go/bin 
+export PATH=${PATH}:${HOME}/go/bin
 export PYENV_ROOT="$HOME/.pyenv"
 
 ####################################################### SOURCINGS #################################################################
