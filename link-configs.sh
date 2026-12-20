@@ -144,12 +144,22 @@ if [[ "$OS" == "linux" ]]; then
   # Always link hypr_khaled (it's your custom overrides, won't break anything)
   create_link "$DOTFILES_DIR/hypr_khaled" "$CONFIG_DIR/hypr_khaled"
 
-  # Link custom Omarchy shell plugins when Omarchy is installed
-  if [[ -d "$CONFIG_DIR/omarchy" && -d "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" ]]; then
-    create_link "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" "$CONFIG_DIR/omarchy/plugins/khaled.workspaces"
-    if command -v omarchy-shell &>/dev/null && command -v omarchy &>/dev/null; then
-      omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
-      omarchy plugin enable khaled.workspaces >/dev/null 2>&1 || true
+  # Link custom Omarchy shell plugins and automation hooks when Omarchy is installed
+  if [[ -d "$CONFIG_DIR/omarchy" ]]; then
+    if [[ -d "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" ]]; then
+      create_link "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" "$CONFIG_DIR/omarchy/plugins/khaled.workspaces"
+      if command -v omarchy-shell &>/dev/null && command -v omarchy &>/dev/null; then
+        omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
+        omarchy plugin enable khaled.workspaces >/dev/null 2>&1 || true
+      fi
+    fi
+
+    if [[ -f "$DOTFILES_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh" ]]; then
+      create_link \
+        "$DOTFILES_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh" \
+        "$CONFIG_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh"
+      # Run once on setup (fast unprivileged no-op if already applied; prompts sudo on fresh install)
+      bash "$DOTFILES_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh"
     fi
   fi
 
