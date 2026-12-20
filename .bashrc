@@ -117,6 +117,7 @@ if ! shopt -oq posix; then
 fi
 
 export PATH=${PATH}:${HOME}/.local/bin
+export PATH="$HOME/.opencode/bin:$PATH"
 export JAVA_HOME=/usr/lib/jvm/java-current
 export PATH=${PATH}:${JAVA_HOME}/bin
 export PATH=$PATH:/usr/local/go/bin

@@ -110,6 +110,7 @@ install_cli_tools() {
     git-delta \
     difftastic \
     github-cli \
+    opencode \
     unzip \
     xclip \
     wl-clipboard

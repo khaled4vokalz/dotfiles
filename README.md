@@ -81,6 +81,7 @@ All Linux installers support `--skip-packages` and `--skip-desktop` flags.
 | yazi | File manager |
 | git-delta | Better git diffs |
 | difftastic | Structural diff tool |
+| opencode | Terminal AI coding agent |
 | btop | System monitor |
 
 ### Development Tools

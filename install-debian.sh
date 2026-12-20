@@ -181,6 +181,12 @@ install_cli_tools() {
     sudo apt update
     sudo apt install -y gh
   fi
+
+  # OpenCode AI CLI
+  if ! command -v opencode &>/dev/null && [[ ! -x "$HOME/.opencode/bin/opencode" ]]; then
+    echo "Installing OpenCode..."
+    curl -fsSL https://opencode.ai/v2/install | bash -s -- --no-modify-path
+  fi
 }
 
 # Install neovim (latest stable release)
