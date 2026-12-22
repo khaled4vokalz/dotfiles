@@ -17,6 +17,10 @@ hl.config({
   },
 })
 
+-- Tag WezTerm's full app-id as a terminal so Omarchy's universal Super+C / Super+V
+-- translates to Ctrl+Shift+C / Ctrl+Shift+V properly.
+o.window("org\\.wezfurlong\\.wezterm", { tag = "+terminal" })
+
 -- Replace Omarchy's defaults
 hl.unbind("SUPER + J")
 hl.unbind("SUPER + K")

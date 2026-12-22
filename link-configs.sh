@@ -153,23 +153,44 @@ if [[ "$OS" == "linux" ]]; then
   # Always link hypr_khaled (it's your custom overrides, won't break anything)
   create_link "$DOTFILES_DIR/hypr_khaled" "$CONFIG_DIR/hypr_khaled"
 
-  # Link custom Omarchy shell plugins and automation hooks when Omarchy is installed
+  # Link custom Omarchy shell plugins, menu extensions, and automation hooks when Omarchy is installed
   if [[ -d "$CONFIG_DIR/omarchy" ]]; then
-    if [[ -d "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" ]]; then
-      create_link "$DOTFILES_DIR/omarchy/plugins/khaled.workspaces" "$CONFIG_DIR/omarchy/plugins/khaled.workspaces"
-      if command -v omarchy-shell &>/dev/null && command -v omarchy &>/dev/null; then
-        omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
-        omarchy plugin enable khaled.workspaces >/dev/null 2>&1 || true
+    for plugin_name in khaled.workspaces khaled.idle-sleep; do
+      if [[ -d "$DOTFILES_DIR/omarchy/plugins/$plugin_name" ]]; then
+        create_link "$DOTFILES_DIR/omarchy/plugins/$plugin_name" "$CONFIG_DIR/omarchy/plugins/$plugin_name"
+      fi
+    done
+
+    if [[ -f "$DOTFILES_DIR/omarchy/extensions/omarchy-menu.jsonc" ]]; then
+      create_link \
+        "$DOTFILES_DIR/omarchy/extensions/omarchy-menu.jsonc" \
+        "$CONFIG_DIR/omarchy/extensions/omarchy-menu.jsonc"
+    fi
+
+    if [[ -f "$CONFIG_DIR/omarchy/shell.json" ]] && command -v jq &>/dev/null; then
+      tmp_shell="$(mktemp)"
+      if jq '.idle.screensaver = 300 | .idle.lock = 600' "$CONFIG_DIR/omarchy/shell.json" >"$tmp_shell"; then
+        mv "$tmp_shell" "$CONFIG_DIR/omarchy/shell.json"
+      else
+        rm -f "$tmp_shell"
       fi
     fi
 
-    if [[ -f "$DOTFILES_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh" ]]; then
-      create_link \
-        "$DOTFILES_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh" \
-        "$CONFIG_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh"
-      # Run once on setup (fast unprivileged no-op if already applied; prompts sudo on fresh install)
-      bash "$DOTFILES_DIR/omarchy/hooks/post-update.d/nvidia-hibernate-fix.sh"
+    if command -v omarchy-shell &>/dev/null && command -v omarchy &>/dev/null; then
+      omarchy-shell -q shell rescanPlugins >/dev/null 2>&1 || true
+      omarchy plugin enable khaled.workspaces >/dev/null 2>&1 || true
+      omarchy plugin enable khaled.idle-sleep >/dev/null 2>&1 || true
     fi
+
+    for hook_name in nvidia-hibernate-fix.sh power-hibernate-policy.sh; do
+      if [[ -f "$DOTFILES_DIR/omarchy/hooks/post-update.d/$hook_name" ]]; then
+        create_link \
+          "$DOTFILES_DIR/omarchy/hooks/post-update.d/$hook_name" \
+          "$CONFIG_DIR/omarchy/hooks/post-update.d/$hook_name"
+        # Run once on setup (fast unprivileged no-op if already applied; prompts sudo on fresh install)
+        bash "$DOTFILES_DIR/omarchy/hooks/post-update.d/$hook_name"
+      fi
+    done
   fi
 
   # XDG terminals list

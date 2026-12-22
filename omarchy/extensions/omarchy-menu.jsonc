@@ -1,0 +1,12 @@
+{
+  // Extend the Quickshell Omarchy menu with JSONC.
+  //
+  // IDs are object keys. Reuse an existing id to override specific fields
+  // while keeping Omarchy's default icon, translated label, and conditions.
+
+  // Use suspend-then-hibernate for System -> Suspend so manual suspends
+  // automatically wake via RTC alarm and hibernate after HibernateDelaySec.
+  "system.suspend": {
+    "action": "systemctl suspend-then-hibernate"
+  }
+}

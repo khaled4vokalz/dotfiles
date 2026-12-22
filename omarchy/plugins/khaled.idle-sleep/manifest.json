@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "khaled.idle-sleep",
+  "name": "Idle Sleep",
+  "version": "1.0.0",
+  "author": "Khaled",
+  "description": "Triggers suspend-then-hibernate after 60 minutes of inactivity when no AI agents or active tasks are working.",
+  "kinds": [
+    "service"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "service": "Service.qml"
+  }
+}
