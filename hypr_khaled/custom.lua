@@ -42,6 +42,12 @@ o.bind("SUPER + SHIFT + L", "Swap window to the right", hl.dsp.window.swap({ dir
 o.bind("SUPER + SHIFT + K", "Swap window up", hl.dsp.window.swap({ direction = "u" }))
 o.bind("SUPER + SHIFT + J", "Swap window down", hl.dsp.window.swap({ direction = "d" }))
 
+-- Window resizing
+o.bind("SUPER + CTRL + SHIFT + H", "Resize window left", hl.dsp.window.resize({ x = -100, y = 0, relative = true }), { repeating = true })
+o.bind("SUPER + CTRL + SHIFT + L", "Resize window right", hl.dsp.window.resize({ x = 100, y = 0, relative = true }), { repeating = true })
+o.bind("SUPER + CTRL + SHIFT + K", "Resize window up", hl.dsp.window.resize({ x = 0, y = -100, relative = true }), { repeating = true })
+o.bind("SUPER + CTRL + SHIFT + J", "Resize window down", hl.dsp.window.resize({ x = 0, y = 100, relative = true }), { repeating = true })
+
 -- Full width
 o.bind("SUPER + Z", "Full width (Maximized)", hl.dsp.window.fullscreen({ mode = "maximized" }))
 

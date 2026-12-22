@@ -193,8 +193,13 @@ if [[ "$OS" == "linux" ]]; then
     done
   fi
 
-  # XDG terminals list
+  # XDG terminals list and WezTerm desktop override (--always-new-process avoids Wayland wl_surface crash on fractional scale)
   create_link "$DOTFILES_DIR/xdg-terminals.list" "$CONFIG_DIR/xdg-terminals.list"
+  if [[ -f "$DOTFILES_DIR/wezterm/org.wezfurlong.wezterm.desktop" ]]; then
+    create_link \
+      "$DOTFILES_DIR/wezterm/org.wezfurlong.wezterm.desktop" \
+      "$HOME/.local/share/applications/org.wezfurlong.wezterm.desktop"
+  fi
 
   # Desktop environment configs (skip if using Omarchy or similar)
   if [[ "$SKIP_DESKTOP" == false ]]; then
