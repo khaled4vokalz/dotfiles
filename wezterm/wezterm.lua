@@ -25,6 +25,7 @@ local config = {
 	-- Environment
 	set_environment_variables = {
 		TERM = "xterm-256color",
+		AGY_CLI_DISABLE_ESCAPE_SEQUENCE_OPTIMIZATIONS = "1",
 	},
 
 	-- with leader we can mimic TMUX

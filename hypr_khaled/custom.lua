@@ -21,6 +21,10 @@ hl.config({
 -- translates to Ctrl+Shift+C / Ctrl+Shift+V properly.
 o.window("org\\.wezfurlong\\.wezterm", { tag = "+terminal" })
 
+-- Disable Ultraviolet cursor/scroll escape-sequence optimizations in agy TUI
+-- so full-screen rendering in WezTerm stays free of row-drift corruption.
+hl.env("AGY_CLI_DISABLE_ESCAPE_SEQUENCE_OPTIMIZATIONS", "1")
+
 -- Replace Omarchy's defaults
 hl.unbind("SUPER + J")
 hl.unbind("SUPER + K")

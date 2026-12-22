@@ -182,7 +182,7 @@ if [[ "$OS" == "linux" ]]; then
       omarchy plugin enable khaled.idle-sleep >/dev/null 2>&1 || true
     fi
 
-    for hook_name in nvidia-hibernate-fix.sh power-hibernate-policy.sh; do
+    for hook_name in nvidia-hibernate-fix.sh power-hibernate-policy.sh bluetooth-stability.sh; do
       if [[ -f "$DOTFILES_DIR/omarchy/hooks/post-update.d/$hook_name" ]]; then
         create_link \
           "$DOTFILES_DIR/omarchy/hooks/post-update.d/$hook_name" \
