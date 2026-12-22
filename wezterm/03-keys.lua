@@ -146,12 +146,32 @@ local keys = {
 	{
 		key = "[",
 		mods = "CTRL|SHIFT",
-		action = wezterm.action.MoveTabRelative(-1), -- left
+		action = wezterm.action.MoveTabRelative(-1), -- left (macOS)
+	},
+	{
+		key = "{",
+		mods = "CTRL",
+		action = wezterm.action.MoveTabRelative(-1), -- left (Linux/XKB consumed SHIFT)
+	},
+	{
+		key = "{",
+		mods = "CTRL|SHIFT",
+		action = wezterm.action.MoveTabRelative(-1), -- left (Linux/XKB unconsumed SHIFT)
 	},
 	{
 		key = "]",
 		mods = "CTRL|SHIFT",
-		action = wezterm.action.MoveTabRelative(1), -- right
+		action = wezterm.action.MoveTabRelative(1), -- right (macOS)
+	},
+	{
+		key = "}",
+		mods = "CTRL",
+		action = wezterm.action.MoveTabRelative(1), -- right (Linux/XKB consumed SHIFT)
+	},
+	{
+		key = "}",
+		mods = "CTRL|SHIFT",
+		action = wezterm.action.MoveTabRelative(1), -- right (Linux/XKB unconsumed SHIFT)
 	},
 
 	--[[
