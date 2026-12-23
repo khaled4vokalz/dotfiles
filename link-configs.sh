@@ -201,6 +201,16 @@ if [[ "$OS" == "linux" ]]; then
       "$HOME/.local/share/applications/org.wezfurlong.wezterm.desktop"
   fi
 
+  # WirePlumber Bluetooth headset stability (disable HFP auto-switch and buggy mSBC eSCO)
+  if [[ -f "$DOTFILES_DIR/wireplumber/wireplumber.conf.d/51-bluetooth-headset-stability.conf" ]]; then
+    create_link \
+      "$DOTFILES_DIR/wireplumber/wireplumber.conf.d/51-bluetooth-headset-stability.conf" \
+      "$CONFIG_DIR/wireplumber/wireplumber.conf.d/51-bluetooth-headset-stability.conf"
+    if command -v wpctl &>/dev/null; then
+      wpctl settings --save bluetooth.autoswitch-to-headset-profile false >/dev/null 2>&1 || true
+    fi
+  fi
+
   # Desktop environment configs (skip if using Omarchy or similar)
   if [[ "$SKIP_DESKTOP" == false ]]; then
     # Note: Main hyprland config should source hypr_khaled/custom.conf

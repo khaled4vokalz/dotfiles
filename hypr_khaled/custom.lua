@@ -17,6 +17,52 @@ hl.config({
   },
 })
 
+-- Prevent built-in laptop keyboard from latching Caps Lock and overriding the
+-- external Bluetooth keyboard on window switches (Hyprland #16765) while an
+-- extended monitor is connected, and restore normal laptop Caps Lock when unplugged.
+local function has_external_monitor(gone)
+  for _, monitor in ipairs(hl.get_monitors()) do
+    if not monitor.is_mirror
+      and monitor.name ~= gone
+      and not monitor.name:match("^eDP")
+      and not monitor.name:match("^LVDS")
+      and not monitor.name:match("^DSI")
+    then
+      return true
+    end
+  end
+  return false
+end
+
+local function sync_laptop_capslock(gone)
+  local kb_options = has_external_monitor(gone) and "caps:none" or "omarchy:shift_caps_compose"
+  hl.device({
+    name = "at-translated-set-2-keyboard",
+    kb_options = kb_options,
+  })
+end
+
+sync_laptop_capslock()
+
+hl.on("hyprland.start", function()
+  sync_laptop_capslock()
+end)
+
+hl.on("config.reloaded", function()
+  sync_laptop_capslock()
+end)
+
+hl.on("monitor.added", function()
+  sync_laptop_capslock()
+end)
+
+hl.on("monitor.removed", function(monitor)
+  local name = monitor and monitor.name
+  hl.timer(function()
+    sync_laptop_capslock(name)
+  end, { type = "oneshot", timeout = 1 })
+end)
+
 -- Tag WezTerm's full app-id as a terminal so Omarchy's universal Super+C / Super+V
 -- translates to Ctrl+Shift+C / Ctrl+Shift+V properly.
 o.window("org\\.wezfurlong\\.wezterm", { tag = "+terminal" })
