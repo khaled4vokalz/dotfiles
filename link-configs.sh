@@ -201,11 +201,21 @@ if [[ "$OS" == "linux" ]]; then
       "$HOME/.local/share/applications/org.wezfurlong.wezterm.desktop"
   fi
 
-  # WirePlumber Bluetooth headset stability (disable buggy mSBC eSCO while keeping headset mic usable)
+  # WirePlumber Bluetooth headset call-mode settings (mSBC toggle, headset mic autoswitch)
   if [[ -f "$DOTFILES_DIR/wireplumber/wireplumber.conf.d/51-bluetooth-headset-stability.conf" ]]; then
     create_link \
       "$DOTFILES_DIR/wireplumber/wireplumber.conf.d/51-bluetooth-headset-stability.conf" \
       "$CONFIG_DIR/wireplumber/wireplumber.conf.d/51-bluetooth-headset-stability.conf"
+  fi
+
+  # Noise-reduced laptop mic: fallback input, and keeps Bluetooth headsets in A2DP when chosen for calls
+  if [[ -f "$DOTFILES_DIR/pipewire/filter-chain.conf.d/60-laptop-mic-noise-reduction.conf" ]]; then
+    create_link \
+      "$DOTFILES_DIR/pipewire/filter-chain.conf.d/60-laptop-mic-noise-reduction.conf" \
+      "$CONFIG_DIR/pipewire/filter-chain.conf.d/60-laptop-mic-noise-reduction.conf"
+    if command -v systemctl >/dev/null 2>&1; then
+      systemctl --user enable --now filter-chain.service || true
+    fi
   fi
 
   # Desktop environment configs (skip if using Omarchy or similar)
