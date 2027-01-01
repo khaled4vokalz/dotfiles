@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Disable USB autosuspend for Bluetooth USB controllers (btusb) so active A2DP/BLE
-# audio links (e.g. Jabra headphones on Intel AX211 btusb) do not drop mid-session.
+# Keep Bluetooth audio links (e.g. Jabra Evolve 75 SE on Intel AX211) stable and fast to reconnect:
+#   1. Disable USB autosuspend for btusb controllers.
+#   2. Enable BlueZ FastConnectable so incoming headset auto-connect pages aren't missed.
+#   3. Disable Intel iwlwifi BT coexistence contention (bt_coex_active=0) and balanced
+#      firmware power-save (iwlmvm power_scheme=1) to prevent HCI packet completion stalls.
 #
 # Runs automatically:
 #   1. At the end of `omarchy update` via ~/.config/omarchy/hooks/post-update.d/
@@ -22,11 +25,20 @@ run_root() {
 }
 
 MODPROBE_CONF="/etc/modprobe.d/btusb-autosuspend.conf"
+IWLWIFI_CONF="/etc/modprobe.d/iwlwifi-bt-stability.conf"
 UDEV_RULE="/etc/udev/rules.d/50-btusb-autosuspend.rules"
+BLUEZ_CONF="/etc/bluetooth/main.conf"
 
 MODPROBE_CONTENT='# Prevent USB Bluetooth controllers (btusb) from entering USB autosuspend,
 # which causes periodic A2DP/headset disconnects on Intel AX201/AX211 and USB BT adapters.
 options btusb enable_autosuspend=0
+'
+
+IWLWIFI_CONTENT='# Prevent Intel Wi-Fi/BT combo cards (e.g. AX211) from starving Bluetooth HCI
+# packet completions ("Missing completion reports for packet") or stalling in
+# balanced firmware power-save mode on marginal 5 GHz links.
+options iwlwifi bt_coex_active=0
+options iwlmvm power_scheme=1
 '
 
 UDEV_CONTENT='# Keep USB Bluetooth controllers awake across hotplug and resume even if a power daemon toggles USB autosuspend.
@@ -56,10 +68,16 @@ install_dropin() {
 }
 
 udev_changed=0
+bluez_changed=0
 
 if ! file_matches "$MODPROBE_CONF" "$MODPROBE_CONTENT"; then
   echo "[bluetooth-stability] Installing $MODPROBE_CONF..."
   install_dropin "$MODPROBE_CONF" "$MODPROBE_CONTENT"
+fi
+
+if [[ -d /sys/module/iwlwifi ]] && ! file_matches "$IWLWIFI_CONF" "$IWLWIFI_CONTENT"; then
+  echo "[bluetooth-stability] Installing $IWLWIFI_CONF..."
+  install_dropin "$IWLWIFI_CONF" "$IWLWIFI_CONTENT"
 fi
 
 if [[ -d /etc/udev ]] && ! file_matches "$UDEV_RULE" "$UDEV_CONTENT"; then
@@ -68,9 +86,35 @@ if [[ -d /etc/udev ]] && ! file_matches "$UDEV_RULE" "$UDEV_CONTENT"; then
   udev_changed=1
 fi
 
+if [[ -r "$BLUEZ_CONF" ]] && ! grep -Eq '^[[:space:]]*FastConnectable[[:space:]]*=[[:space:]]*true([[:space:]]*#.*)?$' "$BLUEZ_CONF"; then
+  echo "[bluetooth-stability] Enabling FastConnectable = true in $BLUEZ_CONF..."
+  tmp_bluez="$(mktemp)"
+  if grep -Eq '^[[:space:]]*#?[[:space:]]*FastConnectable[[:space:]]*=' "$BLUEZ_CONF"; then
+    sed -E '0,/^[[:space:]]*#?[[:space:]]*FastConnectable[[:space:]]*=.*/s//FastConnectable = true/' "$BLUEZ_CONF" >"$tmp_bluez"
+  elif grep -Eq '^\[General\][[:space:]]*$' "$BLUEZ_CONF"; then
+    awk '
+      { print }
+      !done && /^\[General\][[:space:]]*$/ { print "FastConnectable = true"; done = 1 }
+    ' "$BLUEZ_CONF" >"$tmp_bluez"
+  else
+    {
+      printf '[General]\nFastConnectable = true\n\n'
+      cat "$BLUEZ_CONF"
+    } >"$tmp_bluez"
+  fi
+  run_root install -m 0644 -o root -g root "$tmp_bluez" "$BLUEZ_CONF"
+  rm -f "$tmp_bluez"
+  bluez_changed=1
+fi
+
 if (( udev_changed == 1 )) && command -v udevadm >/dev/null 2>&1; then
   echo "[bluetooth-stability] Reloading udev rules..."
   run_root udevadm control --reload || true
+fi
+
+if (( bluez_changed == 1 )) && systemctl is-active --quiet bluetooth.service 2>/dev/null; then
+  echo "[bluetooth-stability] Restarting bluetooth.service to apply FastConnectable..."
+  run_root systemctl restart bluetooth.service || true
 fi
 
 # Apply immediately to any active HCI USB controllers without requiring a reboot.
